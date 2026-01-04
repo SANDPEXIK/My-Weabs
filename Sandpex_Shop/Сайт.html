@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SANDEX SHOP — Apple & Tech Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛒</text></svg>">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05060a; --card:#0f1720; --accent:#00e6c3; --muted:#9aa6b2;
+  }
+  *{box-sizing:border-box}
+  body{font-family:Inter,system-ui,Arial; margin:0; background:linear-gradient(180deg,#03040a,#071025); color:#e6eef6; -webkit-font-smoothing:antialiased;}
+  header{padding:18px 20px; display:flex; gap:12px; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.03);}
+  .brand{display:flex; gap:12px; align-items:center}
+  .logo{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#00a7ff);display:flex;align-items:center;justify-content:center;color:#022; font-weight:700;}
+  .title{font-weight:700;font-size:18px}
+  .top-controls{display:flex;gap:10px;align-items:center}
+  .btn{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:10px;color:var(--accent);cursor:pointer}
+  .btn.primary{background:linear-gradient(90deg,var(--accent),#00a7ff); color:#032; border:none}
+  .search{padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,0.04); background: rgba(255,255,255,0.01); color:inherit}
+  main{display:flex;gap:20px;padding:20px}
+  aside{width:300px}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+  .categories{display:flex;flex-direction:column;gap:8px}
+  .cat-btn{padding:10px;border-radius:8px;border:none;background:transparent;color:var(--muted);text-align:left;cursor:pointer}
+  .cat-btn.active{background:rgba(0,230,195,0.06); color:var(--accent); font-weight:600}
+  .products{flex:1; display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px}
+  .product{background:var(--card); padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,0.03); display:flex; flex-direction:column; gap:8px}
+  .product img{width:100%; height:150px; object-fit:cover; border-radius:8px}
+  .product h4{margin:0;font-size:16px}
+  .price{color:var(--accent); font-weight:700}
+  .small{font-size:13px;color:var(--muted)}
+  .cart-panel{position:fixed; right:18px; bottom:18px; width:340px; max-height:70vh; overflow:auto}
+  .cart-list{display:flex;flex-direction:column;gap:10px}
+  .cart-item{display:flex;gap:10px;align-items:center;padding:10px;background:rgba(255,255,255,0.01);border-radius:8px}
+  .qty{display:flex;gap:6px;align-items:center}
+  footer{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+  /* auth modal */
+  .modal{position:fixed;left:0;top:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6)}
+  .modal.open{display:flex}
+  .modal .box{width:360px;padding:18px;border-radius:12px;background:linear-gradient(180deg,#071028,#09182a);border:1px solid rgba(255,255,255,0.03)}
+  input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04); background:transparent;color:inherit;margin-top:8px}
+  .flex{display:flex;gap:8px}
+  .product-actions{margin-top:auto;display:flex;gap:8px}
+  /* responsive */
+  @media(max-width:900px){
+      aside{display:none} 
+      main{padding:12px} 
+      .cart-panel{width:95%; right:2.5%}
+      .products { grid-template-columns: repeat(2, 1fr) !important; }
+      .product img { height: 120px !important; }
+  }
+  /* snow tiny */
+  .snowflake{position:fixed; top:-20px; z-index:9999; pointer-events:none; opacity:0.9; animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh)}}
+  
+  /* Toast Notifications */
+  .toast-container { position: fixed; top: 20px; right: 20px; z-index: 10000; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+  .toast { background: rgba(15, 23, 32, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 12px 20px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); transform: translateX(120%); transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55); display: flex; align-items: center; gap: 12px; min-width: 280px; pointer-events: auto; }
+  .toast.show { transform: translateX(0); }
+  .toast.success { border-left: 4px solid #00ff88; } .toast.success i { color: #00ff88; }
+  .toast.error { border-left: 4px solid #ff4757; } .toast.error i { color: #ff4757; }
+  .toast.info { border-left: 4px solid #00e6c3; } .toast.info i { color: #00e6c3; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">S</div>
+    <div>
+      <div class="title">SANDEX SHOP</div>
+      <div class="small">Apple • Dyson • Consoles • Accessories</div>
+    </div>
+  </div>
+
+  <div class="top-controls">
+    <div style="position:relative; display:flex; align-items:center;">
+        <input id="search" class="search" placeholder="Поиск по товарам..." oninput="renderProducts()" style="margin-top:0; padding-right:35px;">
+        <button onclick="startVoiceSearch()" style="position:absolute; right:5px; background:none; border:none; color:var(--muted); cursor:pointer; font-size:16px;" title="Голосовой поиск"><i class="fas fa-microphone"></i></button>
+    </div>
+    <button class="btn" onclick="openAuth()">Войти / Зарегистрироваться</button>
+    <button class="btn" onclick="openCart()">Корзина 🛒 <span id="cart-count">0</span></button>
+  </div>
+</header>
+
+<main>
+  <aside>
+    <div class="card">
+      <h3>Категории</h3>
+      <div class="categories" id="categories"></div>
+    </div>
+
+    <div style="height:12px"></div>
+
+    <div class="card">
+      <h3>Профиль</h3>
+      <div id="profile-area">
+        <p class="small">Не в сети</p>
+        <button class="btn" onclick="openAuth()">Войти / Регистрация</button>
+      </div>
+    </div>
+
+    <div style="height:12px"></div>
+
+    <div class="card">
+      <h3>Служба</h3>
+      <p class="small">Поддержка в Telegram</p>
+      <a class="btn" href="https://t.me/c/3615687884/5" target="_blank">Написать в чат</a>
+    </div>
+  </aside>
+
+  <section style="flex:1">
+    <div class="products" id="products"></div>
+  </section>
+</main>
+
+<!-- Cart panel -->
+<div class="cart-panel modal" id="cartModal">
+  <div class="box">
+    <h3>🛒 Корзина</h3>
+    <div id="cartItems" class="cart-list"></div>
+    
+    <!-- Bonus Slider -->
+    <div id="bonusSection" style="display:none; margin-top:15px; padding:12px; background:rgba(255,255,255,0.05); border-radius:8px; border:1px solid rgba(255,255,255,0.1);">
+        <div style="display:flex; justify-content:space-between; font-size:14px; margin-bottom:8px;">
+            <span>Бонусы (доступно: <b id="availPoints" style="color:var(--accent)">0</b>)</span>
+            <span style="color:#00ff88">Скидка: -<span id="bonusDiscount">0</span> ₸</span>
+        </div>
+        <input type="range" id="bonusSlider" value="0" min="0" step="10" style="width:100%; accent-color: var(--accent); cursor:pointer;" oninput="updateCartTotal()">
+        <div style="text-align:right; font-size:12px; color:var(--muted); margin-top:4px;">Списать: <span id="spendPoints">0</span></div>
+    </div>
+
+    <div style="height:8px"></div>
+    <div class="flex" style="justify-content:space-between; align-items:center">
+      <div><b>Итого:</b> <span id="cartTotal">0</span> ₸</div>
+      <div>
+        <button class="btn" onclick="closeCart()">Закрыть</button>
+        <button class="btn primary" onclick="checkout()">Оформить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Auth modal -->
+<div class="modal" id="authModal">
+  <div class="box">
+    <h3 id="authTitle">Войти</h3>
+
+    <div id="authForms">
+      <div id="loginForm">
+        <input id="loginUser" placeholder="Телеграм @username или email" />
+        <input id="loginPass" placeholder="Пароль" type="password"/>
+        <div style="height:8px"></div>
+        <div class="flex"><button class="btn" onclick="showRegister()">Регистрация</button><button class="btn primary" onclick="login()">Войти</button></div>
+      </div>
+
+      <div id="registerForm" style="display:none">
+        <input id="regUser" placeholder="Телеграм @username или email" />
+        <input id="regName" placeholder="Имя" />
+        <input id="regPass" placeholder="Пароль" type="password"/>
+        <div style="height:8px"></div>
+        <div class="flex"><button class="btn" onclick="showLogin()">Уже есть аккаунт</button><button class="btn primary" onclick="register()">Зарегистрироваться</button></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Order success modal -->
+<div class="modal" id="orderModal">
+  <div class="box">
+    <h3>Заказ отправлен ✅</h3>
+    <p class="small">Для завершения заказа, пожалуйста, выполните перевод на Kaspi Gold.</p>
+    <div style="background:rgba(0,0,0,0.2); padding:12px; border-radius:8px; margin:12px 0; text-align:center; border: 1px solid var(--accent);">
+        <p style="margin:0; color:var(--muted); font-size:12px;">Перевод на KASPI GOLD</p>
+        <h4 style="margin:4px 0; color:var(--accent); letter-spacing:2px; font-size: 1.2em;">4400 4300 7522 9366</h4>
+        <p style="margin:4px 0; color:var(--muted); font-size:12px;">После оплаты, отправьте чек в Telegram.</p>
+    </div>
+    <p class="small">Мы также отправили заявку в Telegram (если бот указан). Счёт/инструкция придут в чат.</p>
+    <div style="height:8px"></div>
+    <div class="flex">
+        <button class="btn primary" onclick="closeOrder()">Ок, я оплачу</button>
+        <a class="btn" href="https://t.me/c/3615687884/1" target="_blank">📤 Отправить чек</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  © SANDEX SHOP — Все права защищены • Связь: <a href="https://t.me/c/3615687884/5" target="_blank">@support</a>
+</footer>
+
+<!-- snow generator -->
+<script>
+for(let i=0;i<30;i++){
+  let s=document.createElement('div'); s.className='snowflake'; s.innerText='❄';
+  s.style.left = Math.random()*100 + 'vw';
+  s.style.fontSize = (8+Math.random()*22)+'px';
+  s.style.animationDuration = (4+Math.random()*7)+'s';
+  document.body.appendChild(s);
+}
+</script>
+
+<script>
+/* ================== Настройки (вставь сюда свои данные) ================== */
+const BOT_TOKEN = "8544071500:AAFhPQMDtuiNhB3gUxsDVIt8l8REa2fyZTo";
+const CHAT_ID   = "1177193799";
+const SUPPORT_URL = "https://t.me/c/3615687884/5"; // Ссылка на чат поддержки
+/* ======================================================================= */
+
+/* ========== demo products ========== */
+const PRODUCTS = [
+  // iPhone 15 Series
+  {id:101, cat:'iphone', name:'iPhone 15 Pro Max', price:634990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-pro-max-natural-titanium-select-202309?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'256GB, Natural Titanium'},
+  {id:102, cat:'iphone', name:'iPhone 15 Pro', price:564990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-pro-blue-titanium-select-202309?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'128GB, Blue Titanium'},
+  {id:103, cat:'iphone', name:'iPhone 15 Plus', price:424990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-plus-pink-select-202309?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'128GB, Pink'},
+  {id:104, cat:'iphone', name:'iPhone 15', price:364990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-green-select-202309?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'128GB, Green'},
+  // iPhone 14 Series
+  {id:105, cat:'iphone', name:'iPhone 14 Pro Max', price:519990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-pro-max-deep-purple-select-202209?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'128GB, Deep Purple'},
+  {id:111, cat:'iphone', name:'iPhone 14 Pro', price:459990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-pro-gold-select-202209?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'128GB, Gold'},
+  {id:112, cat:'iphone', name:'iPhone 14 Plus', price:359990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-plus-purple-select-202209?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'128GB, Purple'},
+  {id:106, cat:'iphone', name:'iPhone 14', price:314990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-blue-select-202209?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'128GB, Blue'},
+  // iPhone 13 Series
+  {id:113, cat:'iphone', name:'iPhone 13 Pro Max', price:429990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-pro-max-silver-select-2021?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'128GB, Silver'},
+  {id:114, cat:'iphone', name:'iPhone 13 Pro', price:389990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-pro-graphite-select-2021?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'128GB, Graphite'},
+  {id:107, cat:'iphone', name:'iPhone 13', price:264990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-midnight-select-2021?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'128GB, Midnight'},
+  {id:115, cat:'iphone', name:'iPhone 13 mini', price:249990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-mini-pink-select-2021?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'128GB, Pink'},
+  // iPhone 12 Series
+  {id:116, cat:'iphone', name:'iPhone 12 Pro Max', price:349990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-12-pro-max-gold-select-2020?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'128GB, Gold'},
+  {id:117, cat:'iphone', name:'iPhone 12 Pro', price:319990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-12-pro-blue-select-2020?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'128GB, Pacific Blue'},
+  {id:108, cat:'iphone', name:'iPhone 12', price:219990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-12-purple-select-2021?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'128GB, Purple'},
+  {id:118, cat:'iphone', name:'iPhone 12 mini', price:189990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-12-mini-green-select-2020?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'64GB, Green'},
+  // Older Models
+  {id:119, cat:'iphone', name:'iPhone SE (2022)', price:179990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-se-starlight-select-202203?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'64GB, Starlight'},
+  {id:109, cat:'iphone', name:'iPhone 11', price:184990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-11-white-select-2019?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'64GB, White'},
+  {id:110, cat:'iphone', name:'iPhone XR', price:139990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-xr-coral-select-201809?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'64GB, Coral'},
+  {id:120, cat:'iphone', name:'iPhone SE (2020)', price:119990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-se-black-select-2020?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'64GB, Black'},
+  // Other Categories
+  {id:2,cat:'ipad', name:'iPad Air', price:259990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/ipad-air-select-wifi-spacegray-202203?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'64GB, Space Gray'},
+  {id:3,cat:'watch', name:'Apple Watch Series 8', price:139000, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/watch-s8-midnight-aluminum-midnight-sport-band-select-202209?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'GPS, 45mm'},
+  {id:4,cat:'appletv', name:'Apple TV 4K', price:59900, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/apple-tv-4k-hero-select-202210?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'32GB'},
+  {id:5,cat:'acc', name:'MagSafe Charger', price:8900, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/MHXH3?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'Беспроводная зарядка'},
+  {id:6,cat:'dyson', name:'Dyson V8', price:189990, img:'https://m.media-amazon.com/images/I/61A+b+32AQL._AC_SL1500_.jpg', desc:'Пылесос беспроводной'},
+  {id:7,cat:'console', name:'PlayStation 5', price:264990, img:'https://media.gamestop.com/i/gamestop/11108141_ALT01/Sony-PlayStation-5-Console?$pdp2x$', desc:'Стандартная версия'},
+  {id:9,cat:'ipad', name:'iPad mini', price:229990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/ipad-mini-select-wifi-purple-202109?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'64GB'},
+  {id:10,cat:'acc', name:'AirPods Pro', price:94990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/MQD83?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'2-го поколения'},
+  {id:11,cat:'console', name:'Xbox Series X', price:249990, img:'https://img-prod-cms-rt-microsoft-com.akamaized.net/cms/api/am/imageFileData/RE4mRni?ver=a707', desc:'1TB'},
+  {id:12,cat:'dyson', name:'Dyson Supersonic', price:159990, img:'https://m.media-amazon.com/images/I/61aL-Ixx9QL._AC_SL1500_.jpg', desc:'Фен премиум'},
+  {id:14,cat:'watch', name:'Apple Watch Ultra 2', price:369990, img:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/watch-ultra-2-alp-loop-blue-select-202309?wid=512&hei=512&fmt=jpeg&qlt=90', desc:'Titanium, 49mm'},
+  {id:15,cat:'dyson', name:'Dyson Airwrap', price:239990, img:'https://m.media-amazon.com/images/I/71o61-i3+wL._AC_SL1500_.jpg', desc:'Мультистайлер'},
+  {id:16,cat:'console', name:'Nintendo Switch OLED', price:144990, img:'https://m.media-amazon.com/images/I/716O-1I2WpL._AC_SL1500_.jpg', desc:'White Joy-Con'},
+];
+
+let state = {
+  user: null, // {user,name}
+  cart: JSON.parse(localStorage.getItem('sandex_cart') || '[]'),
+  orders: JSON.parse(localStorage.getItem('sandex_orders') || '[]'),
+  filter: 'all',
+};
+
+/* helpers */
+function saveCart(){ localStorage.setItem('sandex_cart', JSON.stringify(state.cart)); updateCartCount(); }
+function saveOrders(){ localStorage.setItem('sandex_orders', JSON.stringify(state.orders)); }
+function updateCartCount(){ document.getElementById('cart-count').innerText = state.cart.length; }
+
+/* render categories */
+function renderCategories(){
+  const cats = ['all','iphone','ipad','watch','appletv','acc','dyson','console'];
+  const names = {all:'🔍 Все',iphone:'📱 Apple iPhone',ipad:'💻 Apple iPad',watch:'⌚ Apple Watch',appletv:'📺 Apple TV',acc:'🔌 Аксессуары',dyson:'💨 Dyson',console:'🎮 Приставки'};
+  const el = document.getElementById('categories'); el.innerHTML='';
+  cats.forEach(c=>{
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (state.filter===c ? ' active':'');
+    btn.innerText = names[c];
+    btn.onclick = ()=>{ state.filter=c; document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderProducts(); }
+    el.appendChild(btn);
+  })
+}
+
+/* render products */
+function renderProducts(){
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const wrap = document.getElementById('products'); wrap.innerHTML='';
+  PRODUCTS.filter(p=>{
+    if(state.filter!=='all' && p.cat!==state.filter) return false;
+    if(q && !(p.name.toLowerCase().includes(q) || (p.desc && p.desc.toLowerCase().includes(q)))) return false;
+    return true;
+  }).forEach(p=>{
+    const d = document.createElement('div'); d.className='product card';
+    d.innerHTML = `<img src="${p.img}" alt=""><h4>${p.name}</h4><div class="small">${p.desc}</div><div class="price">${p.price.toLocaleString()} ₸</div>
+      <div class="product-actions"><button class="btn" onclick="viewProduct(${p.id})">Подробнее</button><button class="btn primary" onclick="addToCart(${p.id})">Купить</button></div>`;
+    wrap.appendChild(d);
+  })
+}
+
+/* Toast System */
+function showToast(msg, type='info') {
+    let container = document.getElementById('toast-container');
+    if(!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+    }
+    
+    const icon = type==='success'?'check-circle':(type==='error'?'exclamation-circle':'info-circle');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<i class="fas fa-${icon}"></i> <div>${msg}</div>`;
+    container.appendChild(toast);
+    
+    // Trigger reflow
+    requestAnimationFrame(() => toast.classList.add('show'));
+    
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+// Override alert
+window.alert = function(msg) { showToast(msg, 'info'); }
+
+/* Fake Reviews Generator */
+function getFakeReviews() {
+    const reviews = [
+        { user: 'Алихан', stars: 5, text: 'Вау, так круто! Телефон просто летает 🚀' },
+        { user: 'Мадина', stars: 5, text: 'Спасибо за быструю доставку! Всё супер.' },
+        { user: 'Ержан', stars: 4, text: 'Хороший товар, упаковка целая. Рекомендую.' },
+        { user: 'Айгерим', stars: 5, text: 'Лучшая цена на рынке, я в восторге! 😍' },
+        { user: 'Димаш', stars: 5, text: 'Sandpex как всегда на высоте. Топ за свои деньги.' },
+        { user: 'Камила', stars: 5, text: 'Очень круто, спасибо большое!' }
+    ];
+    return reviews.sort(() => 0.5 - Math.random()).slice(0, 3);
+}
+
+/* view product */
+function viewProduct(id){
+  const p = PRODUCTS.find(x=>x.id===id);
+  if(!p) return;
+  
+  const reviews = getFakeReviews();
+  const reviewsHtml = reviews.map(r => `
+    <div style="background:rgba(255,255,255,0.03); padding:10px; border-radius:8px; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between;">
+            <b>${r.user}</b>
+            <span style="color:#ffd700">${'★'.repeat(r.stars)}</span>
+        </div>
+        <p class="small" style="margin:4px 0 0 0;">${r.text}</p>
+    </div>
+  `).join('');
+
+  const html = `<div class="modal" id="pvModal" style="display:flex;align-items:center;justify-content:center;position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:9999">
+    <div class="box" style="width:720px;max-width:95%;max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <img src="${p.img}" style="width:40%;min-width:250px;border-radius:8px;object-fit:cover;">
+        <div style="flex:1;min-width:250px;">
+          <h2>${p.name}</h2>
+          <p class="small">${p.desc}</p>
+          <div id="modalPrice" style="font-weight:700;color:var(--accent);font-size:20px">${p.price.toLocaleString()} ₸</div>
+          
+          <!-- Promo Code Section -->
+          <div style="margin:12px 0; display:flex; gap:8px;">
+            <input id="promoInput" placeholder="Промокод" style="padding:8px; border-radius:6px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.2); color:#fff; width:140px;">
+            <button class="btn" onclick="applyPromo(${p.id})">Применить</button>
+          </div>
+
+          <div style="height:12px"></div>
+          <div class="flex">
+            <button class="btn" onclick="closePV()">Закрыть</button>
+            <a class="btn" href="${SUPPORT_URL}" target="_blank">💬 Спросить</a>
+            <button id="modalAddBtn" class="btn primary" onclick="addToCart(${p.id})">В корзину</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Reviews Section -->
+      <div style="margin-top:20px; border-top:1px solid rgba(255,255,255,0.1); padding-top:15px;">
+        <h3>⭐ Отзывы покупателей</h3>
+        ${reviewsHtml}
+      </div>
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+function closePV(){ const m=document.getElementById('pvModal'); if(m) m.remove(); }
+
+/* Promo Logic */
+const PROMO_CODES = {
+    'SANDEX10': 0.9, // 10% скидка
+    'APPLE2024': 0.95, // 5% скидка
+    'ADMIN': 0.5 // 50% скидка
+};
+
+function applyPromo(productId){
+    const code = document.getElementById('promoInput').value.trim().toUpperCase();
+    const p = PRODUCTS.find(x=>x.id===productId);
+    
+    if(PROMO_CODES[code]) {
+        const discount = PROMO_CODES[code];
+        const newPrice = Math.floor(p.price * discount);
+        
+        // Update UI
+        document.getElementById('modalPrice').innerHTML = `
+            <span style="text-decoration:line-through; color:var(--muted); font-size:16px;">${p.price.toLocaleString()} ₸</span>
+            <span style="color:#00ff88; margin-left:8px;">${newPrice.toLocaleString()} ₸</span>
+        `;
+        
+        // Update Add Button to pass new price
+        const btn = document.getElementById('modalAddBtn');
+        btn.onclick = function() { addToCart(p.id, newPrice); closePV(); };
+        
+        showToast(`Промокод применен! Скидка ${(1-discount)*100}%`, 'success');
+    } else {
+        showToast('Неверный промокод', 'error');
+    }
+}
+
+/* cart logic */
+function addToCart(idOrName, priceIfCustom){
+  let item;
+  if(typeof idOrName === 'number'){
+    const p = PRODUCTS.find(x=>x.id===idOrName); if(!p) return;
+    // Если цена передана (со скидкой), используем её, иначе стандартную
+    const finalPrice = (priceIfCustom !== undefined) ? priceIfCustom : p.price;
+    item = {id:p.id, name:p.name, price:finalPrice, qty:1};
+  } else {
+    item = {id:Date.now(), name:idOrName, price:priceIfCustom||0, qty:1};
+  }
+  // if same product exists -> qty++
+  // Важно: если цена отличается (скидка), считаем это отдельным товаром или обновляем?
+  // Для простоты: если ID совпадает, но цена другая - добавляем как новый (чтобы не сбить цену старого)
+  const exists = state.cart.find(c => c.id === item.id && c.price === item.price);
+  
+  if(exists) exists.qty++;
+  else state.cart.push(item);
+  saveCart();
+  if(document.getElementById('pvModal')) closePV(); // Закрыть модалку если открыта
+  showToast('Добавлено в корзину', 'success');
+  renderCartItems();
+}
+
+/* render cart */
+function renderCartItems(){
+  const el = document.getElementById('cartItems'); el.innerHTML='';
+  let total=0;
+  state.cart.forEach((c, idx)=>{
+    total += c.price * c.qty;
+    const div = document.createElement('div'); div.className='cart-item';
+    div.innerHTML = `<div style="flex:1"><b>${c.name}</b><div class="small">${c.price.toLocaleString()} ₸</div></div>
+      <div class="qty">
+        <button class="btn" onclick="changeQty(${idx},-1)">−</button>
+        <div style="min-width:22px;text-align:center">${c.qty}</div>
+        <button class="btn" onclick="changeQty(${idx},1)">+</button>
+      </div>
+      <div style="width:36px;text-align:right"><button class="btn" onclick="removeFromCart(${idx})">✕</button></div>`;
+    el.appendChild(div);
+  });
+  
+  // Bonus Logic Setup
+  const users = JSON.parse(localStorage.getItem('sandex_users') || '[]');
+  const currentUser = state.user ? users.find(u => u.user === state.user.user) : null;
+  const points = currentUser ? (currentUser.points || 0) : 0;
+  const bonusSection = document.getElementById('bonusSection');
+  const slider = document.getElementById('bonusSlider');
+
+  if(currentUser && points > 0 && total > 0) {
+      bonusSection.style.display = 'block';
+      document.getElementById('availPoints').innerText = points.toLocaleString();
+      
+      // Max points usage: up to 50% of total price or all points
+      const maxUse = Math.min(points, total);
+      slider.max = maxUse;
+      if(parseInt(slider.value) > maxUse) slider.value = maxUse; // Clamp value
+  } else {
+      bonusSection.style.display = 'none';
+      slider.value = 0;
+  }
+  
+  updateCartTotal();
+  updateCartCount();
+}
+
+function updateCartTotal() {
+    const rawTotal = state.cart.reduce((s,i)=>s+i.price*i.qty,0);
+    const discount = parseInt(document.getElementById('bonusSlider').value) || 0;
+    document.getElementById('spendPoints').innerText = discount;
+    document.getElementById('bonusDiscount').innerText = discount.toLocaleString();
+    document.getElementById('cartTotal').innerText = Math.max(0, rawTotal - discount).toLocaleString();
+}
+
+/* qty/remove */
+function changeQty(i,delta){
+  if(!state.cart[i]) return;
+  state.cart[i].qty += delta;
+  if(state.cart[i].qty<1) state.cart.splice(i,1);
+  saveCart(); renderCartItems();
+}
+function removeFromCart(i){ state.cart.splice(i,1); saveCart(); renderCartItems(); }
+
+/* cart modal open/close */
+function openCart(){ document.getElementById('cartModal').classList.add('open'); renderCartItems(); }
+function closeCart(){ document.getElementById('cartModal').classList.remove('open'); }
+
+/* auth */
+function openAuth(){ document.getElementById('authModal').classList.add('open'); renderProfile(); }
+function closeAuth(){ document.getElementById('authModal').classList.remove('open'); }
+function showRegister(){ window.location.href = 'register.html'; }
+function showLogin(){ document.getElementById('registerForm').style.display='none'; document.getElementById('loginForm').style.display='block'; document.getElementById('authTitle').innerText='Войти'; }
+
+function register(){
+  const user = document.getElementById('regUser').value.trim();
+  const name = document.getElementById('regName').value.trim();
+  const pass = document.getElementById('regPass').value;
+  if(!user||!pass){ showToast('Заполни логин и пароль', 'error'); return; }
+  const users = JSON.parse(localStorage.getItem('sandex_users')||'[]');
+  if(users.find(u=>u.user===user)){ showToast('Пользователь уже существует', 'error'); return; }
+  users.push({user,name,pass});
+  localStorage.setItem('sandex_users', JSON.stringify(users));
+  showToast('Зарегистрирован! Войди в аккаунт', 'success');
+  showLogin();
+}
+
+function login(){
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const users = JSON.parse(localStorage.getItem('sandex_users')||'[]');
+  const u = users.find(x=>x.user===user && x.pass===pass);
+  if(!u){ showToast('Неправильный логин или пароль', 'error'); return; }
+  state.user = {user:u.user, name:u.name||u.user};
+  localStorage.setItem('sandex_user', JSON.stringify(state.user));
+  closeAuth();
+  renderProfile();
+  showToast('Вход выполнен', 'success');
+}
+
+/* profile display */
+function renderProfile(){
+  const area = document.getElementById('profile-area');
+  const u = JSON.parse(localStorage.getItem('sandex_user')||'null');
+  state.user = u;
+  if(!u){
+    area.innerHTML = `<p class="small">Вы не вошли</p><button class="btn" onclick="openAuth()">Войти / Регистрация</button>`;
+  } else {
+    area.innerHTML = `<p><b>${u.name||u.user}</b></p><p class="small">${u.user}</p><div style="height:10px"></div><a class="btn" href="profile.html" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px">Личный кабинет</a>
+      <button class="btn" onclick="logout()">Выйти</button>`;
+  }
+}
+function logout(){ localStorage.removeItem('sandex_user'); state.user=null; renderProfile(); }
+
+/* checkout (send to Telegram if token provided) */
+async function checkout(){
+  if(state.cart.length===0){ showToast('Корзина пустая', 'error'); return; }
+  // require login
+  if(!state.user){ if(!confirm('Нужно войти в аккаунт, чтобы оформить заказ. Войти сейчас?')) return; openAuth(); return; }
+
+  // Points logic
+  const users = JSON.parse(localStorage.getItem('sandex_users') || '[]');
+  const userIdx = users.findIndex(u => u.user === state.user.user);
+  const spendPoints = parseInt(document.getElementById('bonusSlider').value) || 0;
+  const rawTotal = state.cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const finalTotal = rawTotal - spendPoints;
+
+  // Deduct points & Add Cashback (1%)
+  if(userIdx !== -1) {
+      users[userIdx].points = (users[userIdx].points || 0) - spendPoints + Math.floor(finalTotal * 0.01);
+      localStorage.setItem('sandex_users', JSON.stringify(users));
+  }
+
+  // build order
+  const order = {
+    id: 'ORD'+Date.now(),
+    user: state.user,
+    items: state.cart,
+    total: finalTotal,
+    discount: spendPoints,
+    created: new Date().toISOString(),
+    status: 'Ожидает оплату'
+  };
+  state.orders.push(order); saveOrders();
+
+  // send to telegram
+  if(BOT_TOKEN && CHAT_ID){
+    const textLines = [];
+    textLines.push('🛒 НОВЫЙ ЗАКАЗ');
+    textLines.push(`👤 Человек: ${order.user.name || order.user.user}`);
+    textLines.push(`📦 Заказывает:`);
+    order.items.forEach(i=> textLines.push(`- ${i.name} (${i.qty} шт)`));
+    if(spendPoints > 0) textLines.push(`💎 Списано бонусов: ${spendPoints}`);
+    textLines.push(`💰 Сумма: ${order.total.toLocaleString()} ₸`);
+    textLines.push(`Время: ${order.created}`);
+
+    try{
+      await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ chat_id: CHAT_ID, text: textLines.join('\n') })
+      });
+    }catch(e){
+      console.error('Telegram send error', e);
+    }
+  } else {
+    console.warn('BOT_TOKEN not set — order stored locally');
+  }
+
+  // clear cart
+  state.cart = []; saveCart(); renderCartItems(); closeCart();
+
+  // open confirmation
+  document.getElementById('orderModal').classList.add('open');
+}
+
+/* order modal */
+function closeOrder(){ document.getElementById('orderModal').classList.remove('open'); }
+
+/* Voice Search */
+function startVoiceSearch() {
+  if (!('webkitSpeechRecognition' in window)) {
+    showToast('Ваш браузер не поддерживает голосовой поиск', 'error');
+    return;
+  }
+  const recognition = new webkitSpeechRecognition();
+  recognition.lang = 'ru-RU';
+  recognition.onresult = function(event) {
+    const text = event.results[0][0].transcript;
+    document.getElementById('search').value = text;
+    renderProducts();
+    showToast(`Поиск: ${text}`, 'info');
+  };
+  recognition.start();
+  showToast('Говорите...', 'info');
+}
+
+/* startup */
+(function init(){
+  renderCategories(); renderProducts(); renderProfile(); updateCartCount();
+})();
+</script>
+
+</body>
+</html>

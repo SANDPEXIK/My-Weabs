@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Личный кабинет | Sandpex Shop</title>
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛒</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #05060a;
+            --card: #0f1720;
+            --accent: #00e6c3;
+            --text: #e6eef6;
+            --muted: #9aa6b2;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.05);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--card);
+            border-right: 1px solid var(--border);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .nav-item {
+            padding: 12px 16px;
+            border-radius: 12px;
+            color: var(--muted);
+            text-decoration: none;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: var(--glass);
+            color: var(--accent);
+        }
+        .nav-item i { width: 20px; }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 3rem;
+            overflow-y: auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #00a7ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #000;
+            font-size: 1.2rem;
+        }
+        
+        /* Cards */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        .stat-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, var(--accent), #00a7ff);
+        }
+        .stat-value { font-size: 2rem; font-weight: 700; margin: 10px 0; }
+        .stat-label { color: var(--muted); font-size: 0.9rem; }
+        
+        /* Orders Table */
+        .section-title { margin-bottom: 1.5rem; font-size: 1.5rem; }
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--glass);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .orders-table th, .orders-table td {
+            padding: 1rem 1.5rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        .orders-table th {
+            background: rgba(255,255,255,0.02);
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            background: rgba(0, 230, 195, 0.1);
+            color: var(--accent);
+        }
+        
+        .btn-back {
+            padding: 8px 16px;
+            border-radius: 8px;
+            background: var(--glass);
+            color: var(--text);
+            text-decoration: none;
+            border: 1px solid var(--border);
+            transition: 0.3s;
+        }
+        .btn-back:hover { border-color: var(--accent); }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; padding: 1rem; flex-direction: row; align-items: center; justify-content: space-between; border-right: none; border-bottom: 1px solid var(--border); }
+            .nav-menu { flex-direction: row; gap: 1rem; overflow-x: auto; }
+            .nav-item span { display: none; } /* Hide text on mobile */
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <a href="Сайт.html" class="brand"><i class="fas fa-cube"></i> Sandpex</a>
+        <nav class="nav-menu">
+            <div class="nav-item active" onclick="showTab('dashboard', this)"><i class="fas fa-home"></i> Главная</div>
+            <div class="nav-item" onclick="showTab('cart', this)"><i class="fas fa-shopping-cart"></i> Корзина</div>
+            <div class="nav-item" onclick="showTab('settings', this)"><i class="fas fa-cog"></i> Настройки</div>
+            <div class="nav-item" onclick="logout()" style="margin-top: auto; color: #ff4757;"><i class="fas fa-sign-out-alt"></i> Выйти</div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="header">
+            <div><h1 id="greeting">Привет! 👋</h1><p class="stat-label">Рады видеть тебя снова</p></div>
+            <div class="user-info"><a href="Сайт.html" class="btn-back">В магазин</a><div class="avatar" id="userAvatar">U</div></div>
+        </header>
+
+        <!-- Dashboard View -->
+        <div id="dashboardView">
+            <div class="dashboard-grid">
+                <div class="stat-card"><div class="stat-label">Всего заказов</div><div class="stat-value" id="totalOrders">0</div></div>
+                <div class="stat-card"><div class="stat-label">Потрачено</div><div class="stat-value" id="totalSpent">0 ₸</div></div>
+                <div class="stat-card"><div class="stat-label">Бонусные баллы</div><div class="stat-value">1,250</div></div>
+            </div>
+
+            <h2 class="section-title">Последние заказы</h2>
+            <table class="orders-table">
+                <thead><tr><th>ID Заказа</th><th>Дата</th><th>Сумма</th><th>Статус</th><th>Удалить</th></tr></thead>
+                <tbody id="recentOrdersTable"></tbody>
+            </table>
+        </div>
+
+        <!-- Cart View -->
+        <div id="cartView" style="display:none;">
+            <h2 class="section-title">Моя корзина</h2>
+            <div class="dashboard-grid">
+                <div class="stat-card"><div class="stat-label">Товаров в корзине</div><div class="stat-value" id="profileCartCount">0</div></div>
+            </div>
+            <table class="orders-table">
+                <thead><tr><th>Товар</th><th>Цена</th><th>Кол-во</th><th>Удалить</th></tr></thead>
+                <tbody id="profileCartTable"></tbody>
+            </table>
+            
+            <!-- Bonus Slider -->
+            <div id="bonusSection" style="display:none; margin-top:15px; padding:12px; background:rgba(255,255,255,0.05); border-radius:8px; border:1px solid rgba(255,255,255,0.1);">
+                <div style="display:flex; justify-content:space-between; font-size:14px; margin-bottom:8px;">
+                    <span>Бонусы (доступно: <b id="availPoints" style="color:var(--accent)">0</b>)</span>
+                    <span style="color:#00ff88">Скидка: -<span id="bonusDiscount">0</span> ₸</span>
+                </div>
+                <input type="range" id="bonusSlider" value="0" min="0" step="10" style="width:100%; accent-color: var(--accent); cursor:pointer;" oninput="updateCartTotal()">
+                <div style="text-align:right; font-size:12px; color:var(--muted); margin-top:4px;">Списать: <span id="spendPoints">0</span></div>
+            </div>
+
+            <div style="margin-top: 20px; display:flex; justify-content:space-between; align-items:center">
+                 <div style="font-size: 1.2rem;">Итого: <b id="cartTotal">0</b> ₸</div>
+                 <button onclick="checkout()" class="btn-back" style="background: var(--accent); color: #000; font-weight: bold; cursor:pointer; border:none;">Оформить заказ</button>
+            </div>
+        </div>
+
+        <!-- Settings View -->
+        <div id="settingsView" style="display:none;">
+            <h2 class="section-title">Безопасность</h2>
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <h3> Сброс через почту</h3>
+                    <p class="stat-label" style="margin-bottom:1rem;">Отправим код подтверждения на ваш Email</p>
+                    <button onclick="startResetFlow()" class="btn-back" style="cursor:pointer; width:100%;">Отправить код</button>
+                    <div id="resetFlow" style="display:none; margin-top:1rem; flex-direction:column; gap:10px;">
+                        <input type="text" id="resetCode" placeholder="Код из письма" style="width:100%; padding:10px; border-radius:8px; background:rgba(0,0,0,0.3); border:1px solid var(--border); color:#fff;">
+                        <input type="password" id="resetNewPass" placeholder="Новый пароль" style="width:100%; padding:10px; border-radius:8px; background:rgba(0,0,0,0.3); border:1px solid var(--border); color:#fff;">
+                        <button onclick="finishReset()" class="btn-back" style="background:#00a7ff; color:#fff; border:none; cursor:pointer;">Подтвердить</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Order success modal -->
+    <div id="orderModal" style="display:none; position:fixed; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.8); align-items:center; justify-content:center; z-index:1000;">
+        <div style="background:var(--card); padding:2rem; border-radius:16px; border:1px solid var(--border); max-width:400px; width:90%;">
+            <h3 style="margin-top:0;">Заказ отправлен ✅</h3>
+            <p class="stat-label">Для завершения заказа, пожалуйста, выполните перевод на Kaspi Gold.</p>
+            <div style="background:rgba(0,0,0,0.2); padding:12px; border-radius:8px; margin:12px 0; text-align:center; border: 1px solid var(--accent);">
+                <p style="margin:0; color:var(--muted); font-size:12px;">Перевод на KASPI GOLD</p>
+                <h4 style="margin:4px 0; color:var(--accent); letter-spacing:2px; font-size: 1.2em;">4400 4300 7522 9366</h4>
+                <p style="margin:4px 0; color:var(--muted); font-size:12px;">После оплаты, отправьте чек в Telegram.</p>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:1rem;">
+                <button onclick="closeOrder()" class="btn-back" style="background:var(--accent); color:#000; border:none; cursor:pointer; flex:1;">Ок, я оплачу</button>
+                <a href="https://t.me/c/3615687884/1" target="_blank" class="btn-back" style="text-align:center; flex:1;">📤 Чек</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ================== Настройки Telegram ================== */
+        const BOT_TOKEN = "8544071500:AAFhPQMDtuiNhB3gUxsDVIt8l8REa2fyZTo";
+        const CHAT_ID   = "1177193799";
+        /* ======================================================== */
+
+        const user = JSON.parse(localStorage.getItem('sandex_user'));
+        if (!user) window.location.href = 'register.html';
+        document.getElementById('greeting').innerText = `Привет, ${user.name || user.user}! 👋`;
+        document.getElementById('userAvatar').innerText = (user.name || user.user)[0].toUpperCase();
+        
+        function renderOrders() {
+            const allOrders = JSON.parse(localStorage.getItem('sandex_orders') || '[]');
+            const allUsers = JSON.parse(localStorage.getItem('sandex_users') || '[]');
+            const currentUserData = allUsers.find(u => u.user === user.user);
+            
+            const userOrders = allOrders.filter(o => o.user && o.user.user === user.user);
+            document.getElementById('totalOrders').innerText = userOrders.length;
+            document.getElementById('totalSpent').innerText = userOrders.reduce((sum, o) => sum + o.total, 0).toLocaleString() + ' ₸';
+            document.querySelector('.stat-value:last-child').innerText = (currentUserData ? (currentUserData.points || 0) : 0).toLocaleString(); // Points
+            
+            const tableBody = document.getElementById('recentOrdersTable');
+            tableBody.innerHTML = '';
+            if (userOrders.length === 0) tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center">У вас пока нет заказов</td></tr>';
+            else userOrders.slice().reverse().forEach(o => tableBody.innerHTML += `<tr><td>#${o.id}</td><td>${new Date(o.created).toLocaleDateString()}</td><td>${o.total.toLocaleString()} ₸</td><td><span class="status-badge">${o.status}</span></td><td><button onclick="deleteOrder('${o.id}')" style="background:transparent;border:none;color:#ff4757;cursor:pointer"><i class="fas fa-trash"></i></button></td></tr>`);
+        }
+        renderOrders();
+
+        function deleteOrder(id) {
+            if(!confirm('Удалить этот заказ из истории?')) return;
+            let allOrders = JSON.parse(localStorage.getItem('sandex_orders') || '[]');
+            allOrders = allOrders.filter(o => o.id !== id);
+            localStorage.setItem('sandex_orders', JSON.stringify(allOrders));
+            renderOrders();
+        }
+
+        function renderProfileCart() {
+            const cart = JSON.parse(localStorage.getItem('sandex_cart') || '[]');
+            document.getElementById('profileCartCount').innerText = cart.length;
+            const tableBody = document.getElementById('profileCartTable');
+            tableBody.innerHTML = '';
+            
+            let total = 0;
+            if (cart.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="4" style="text-align:center">Корзина пуста</td></tr>';
+            } else {
+                cart.forEach((item, index) => {
+                    total += item.price * item.qty;
+                    tableBody.innerHTML += `<tr><td>${item.name}</td><td>${item.price.toLocaleString()} ₸</td><td>${item.qty}</td><td><button onclick="removeProfileCartItem(${index})" style="background:transparent;border:none;color:#ff4757;cursor:pointer"><i class="fas fa-times"></i></button></td></tr>`;
+                });
+            }
+
+            // Bonus Logic
+            const users = JSON.parse(localStorage.getItem('sandex_users') || '[]');
+            const currentUser = users.find(u => u.user === user.user);
+            const points = currentUser ? (currentUser.points || 0) : 0;
+            const bonusSection = document.getElementById('bonusSection');
+            const slider = document.getElementById('bonusSlider');
+
+            if(points > 0 && total > 0) {
+                bonusSection.style.display = 'block';
+                document.getElementById('availPoints').innerText = points.toLocaleString();
+                const maxUse = Math.min(points, total);
+                slider.max = maxUse;
+                if(parseInt(slider.value) > maxUse) slider.value = maxUse;
+            } else {
+                bonusSection.style.display = 'none';
+                slider.value = 0;
+            }
+            updateCartTotal();
+        }
+
+        function updateCartTotal() {
+            const cart = JSON.parse(localStorage.getItem('sandex_cart') || '[]');
+            const rawTotal = cart.reduce((s,i)=>s+i.price*i.qty,0);
+            const discount = parseInt(document.getElementById('bonusSlider').value) || 0;
+            document.getElementById('spendPoints').innerText = discount;
+            document.getElementById('bonusDiscount').innerText = discount.toLocaleString();
+            document.getElementById('cartTotal').innerText = Math.max(0, rawTotal - discount).toLocaleString();
+        }
+
+        function removeProfileCartItem(index) {
+            let cart = JSON.parse(localStorage.getItem('sandex_cart') || '[]');
+            cart.splice(index, 1);
+            localStorage.setItem('sandex_cart', JSON.stringify(cart));
+            renderProfileCart();
+        }
+
+        async function checkout() {
+            const cart = JSON.parse(localStorage.getItem('sandex_cart') || '[]');
+            if(cart.length === 0) { alert('Корзина пустая'); return; }
+
+            const users = JSON.parse(localStorage.getItem('sandex_users') || '[]');
+            const userIdx = users.findIndex(u => u.user === user.user);
+            const spendPoints = parseInt(document.getElementById('bonusSlider').value) || 0;
+            const rawTotal = cart.reduce((s,i)=>s+i.price*i.qty,0);
+            const finalTotal = rawTotal - spendPoints;
+
+            // Deduct points & Add Cashback (1%)
+            if(userIdx !== -1) {
+                users[userIdx].points = (users[userIdx].points || 0) - spendPoints + Math.floor(finalTotal * 0.01);
+                localStorage.setItem('sandex_users', JSON.stringify(users));
+            }
+
+            const order = {
+                id: 'ORD'+Date.now(),
+                user: user,
+                items: cart,
+                total: finalTotal,
+                discount: spendPoints,
+                created: new Date().toISOString(),
+                status: 'Ожидает оплату'
+            };
+            
+            const orders = JSON.parse(localStorage.getItem('sandex_orders') || '[]');
+            orders.push(order);
+            localStorage.setItem('sandex_orders', JSON.stringify(orders));
+
+            // Send to Telegram
+            if(BOT_TOKEN && CHAT_ID){
+                const textLines = [];
+                textLines.push('🛒 НОВЫЙ ЗАКАЗ (из профиля)');
+                textLines.push(`👤 Человек: ${order.user.name || order.user.user}`);
+                textLines.push(`📦 Заказывает:`);
+                order.items.forEach(i=> textLines.push(`- ${i.name}`));
+                textLines.push(`💰 Сумма: ${order.total.toLocaleString()} ₸`);
+                
+                try{
+                    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                        method:'POST',
+                        headers:{'Content-Type':'application/json'},
+                        body: JSON.stringify({ chat_id: CHAT_ID, text: textLines.join('\n') })
+                    });
+                }catch(e){ console.error(e); }
+            }
+
+            localStorage.setItem('sandex_cart', '[]');
+            renderProfileCart();
+            document.getElementById('orderModal').style.display = 'flex';
+        }
+
+        function closeOrder() {
+            document.getElementById('orderModal').style.display = 'none';
+            showTab('dashboard'); // Go to history
+        }
+
+        function logout() { localStorage.removeItem('sandex_user'); window.location.href = 'Сайт.html'; }
+
+        // Tabs logic
+        function showTab(tabName, btn) {
+            document.getElementById('dashboardView').style.display = tabName === 'dashboard' ? 'block' : 'none';
+            document.getElementById('cartView').style.display = tabName === 'cart' ? 'block' : 'none';
+            document.getElementById('settingsView').style.display = tabName === 'settings' ? 'block' : 'none';
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            if(btn) btn.classList.add('active');
+            if(tabName === 'cart') renderProfileCart();
+            if(tabName === 'dashboard') renderOrders();
+        }
+
+        // Reset Password Flow
+        let generatedCode = null;
+        function startResetFlow() {
+            generatedCode = Math.floor(100000 + Math.random() * 900000).toString();
+            alert(`[DEMO] Код отправлен на ${user.user}\nВаш код: ${generatedCode}`);
+            document.getElementById('resetFlow').style.display = 'flex';
+        }
+
+        function finishReset() {
+            const code = document.getElementById('resetCode').value;
+            const newP = document.getElementById('resetNewPass').value;
+
+            if(code !== generatedCode) { alert('Неверный код подтверждения'); return; }
+            if(newP.length < 8) { alert('Пароль слишком короткий'); return; }
+
+            const users = JSON.parse(localStorage.getItem('sandex_users') || '[]');
+            const currentUser = users.find(u => u.user === user.user);
+            currentUser.pass = newP;
+            localStorage.setItem('sandex_users', JSON.stringify(users));
+            
+            alert('Пароль сброшен и обновлен! ✅');
+            document.getElementById('resetFlow').style.display = 'none';
+            generatedCode = null;
+        }
+    </script>
+</body>
+</html>
